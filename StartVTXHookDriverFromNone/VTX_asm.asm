@@ -280,12 +280,12 @@ mov [r10 + 168h], ebx
 mov [r10 + 160h], ecx
 mov [r10 + 158h], edx
 pop rax
-cmp eax,eax
+test eax,eax
 jne return
 mov eax, [r10 + 170h]
 mov ebx, 20h
 not ebx
-and eax, ebx
+and ecx, ebx
 mov [r10 + 170h], eax
 return:
 ret

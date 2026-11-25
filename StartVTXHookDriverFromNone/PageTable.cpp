@@ -404,6 +404,7 @@ bool PageTableManager::HandleMsrInterceptWrite(VirtCpuInfo* pVirtCpuInfo, Generi
 		(msrNum >= IA32_MSR_MTRR_FIX4K_C0000 && msrNum <= IA32_MSR_MTRR_FIX4K_F8000) ||
 		(msrNum >= IA32_MSR_MTRR_PHYSBASE0 && msrNum <= IA32_MSR_MTRR_PHYSBASE0 + 511))
 	{
+		JumpToNextInstruction(pGuestRegisters->rip);
 
 		CR0 cr0 = {};
 		__vmx_vmread(GUEST_CR0, &cr0.data);
@@ -515,12 +516,12 @@ bool PageTableManager::HandleEptViolation(VirtCpuInfo* pVirtCpuInfo, GenericRegi
 			eptPageTable = (EptPageTable*)corePageTables[pVirtCpuInfo->otherInfo.cpuIdx].FindPageTableByPhyAddr(pa, 2);
 
 			if (eptPageTable != NULL)
-				pEntry = &eptPageTable->entries[pa & 0x1ff];
+				pEntry = &eptPageTable->entries[(pa >> 21) & 0x1ff];
 
 			eptPageTable = (EptPageTable*)corePageTables[pVirtCpuInfo->otherInfo.cpuIdx].FindPageTableByPhyAddr(pa, 1);
 
 			if (eptPageTable != NULL)
-				pEntry = &eptPageTable->entries[pa & 0x1ff];
+				pEntry = &eptPageTable->entries[(pa >> 12) & 0x1ff];
 
 			return pEntry;
 		};

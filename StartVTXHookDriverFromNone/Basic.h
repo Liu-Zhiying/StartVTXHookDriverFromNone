@@ -166,7 +166,7 @@ constexpr UINT32 IA32_MSR_VTX_TRUE_PINBASED_CTLS = 0x0000048D;
 constexpr UINT32 IA32_MSR_VTX_TRUE_PROCBASED_CTLS = 0x0000048E;
 constexpr UINT32 IA32_MSR_VTX_TRUE_EXIT_CTLS = 0x0000048F;
 constexpr UINT32 IA32_MSR_VTX_TRUE_ENTRY_CTLS = 0x00000490;
-constexpr UINT32 IA32_MSR_VTX_VMFUNC = 0x00000049;
+constexpr UINT32 IA32_MSR_VTX_VMFUNC = 0x00000491;
 constexpr UINT32 IA32_MSR_DBGCTRL = 0x000001D9;
 constexpr UINT32 IA32_MSR_MTRR_CAPABILITIES = 0x000000FE;
 constexpr UINT32 IA32_MSR_MTRR_DEF_TYPE = 0x000002FF;
@@ -403,6 +403,8 @@ inline void KernelVector<ElementType, allocTag, memType>::Remove(SIZE_TYPE idx)
 		KeBugCheck(MEMORY_MANAGEMENT);
 	}
 
+	CallDestroyer(&pData[idx]);
+
 	for (SIZE_TYPE idx2 = idx; idx2 < Length() - 1; ++idx2)
 		pData[idx2] = static_cast<ElementType&&>(pData[idx2 + 1]);
 
@@ -437,13 +439,16 @@ inline void KernelVector<ElementType, allocTag, memType>::SetCapacity(SIZE_TYPE 
 		KeBugCheck(MEMORY_MANAGEMENT);
 	}
 
+	for (SIZE_T idx = 0; idx < capacity; ++idx)
+		CallConstructor(pNewData + idx);
+
 	for (SIZE_TYPE idx = 0; idx < copyLength; ++idx)
 		pNewData[idx] = static_cast<ElementType&&>(pData[idx]);
 
 	if (copyLength < capacity)
 	{
-		for (SIZE_T idx = 0; idx < capacity; ++idx)
-			CallDestroyer(pNewData + idx);
+		for (SIZE_TYPE idx = copyLength; idx < length; ++idx)
+			CallDestroyer(pData + idx);
 	}
 
 	if (pData != NULL)

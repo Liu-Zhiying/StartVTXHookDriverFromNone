@@ -578,7 +578,6 @@ inline void MsrHookManager<msrHookCount>::DisableMsrHook(UINT32 msrNum, bool wri
 	PAGED_CODE();
 	PROCESSOR_NUMBER processorNum = {};
 	GROUP_AFFINITY affinity = {}, oldAffinity = {};
-	MsrOperationParameter optParam = {};
 
 	locker.WriteLock();
 
