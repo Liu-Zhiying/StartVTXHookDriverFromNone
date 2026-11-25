@@ -404,8 +404,6 @@ bool PageTableManager::HandleMsrInterceptWrite(VirtCpuInfo* pVirtCpuInfo, Generi
 		(msrNum >= IA32_MSR_MTRR_FIX4K_C0000 && msrNum <= IA32_MSR_MTRR_FIX4K_F8000) ||
 		(msrNum >= IA32_MSR_MTRR_PHYSBASE0 && msrNum <= IA32_MSR_MTRR_PHYSBASE0 + 511))
 	{
-		JumpToNextInstruction(pGuestRegisters->rip);
-
 		CR0 cr0 = {};
 		__vmx_vmread(GUEST_CR0, &cr0.data);
 
@@ -844,6 +842,7 @@ NTSTATUS CoreEptPageTableManager::ChangePageTableEntryPermession(PTR_TYPE guestP
 	//先构造修改后的页表项的数据，再整体拷贝到页表项中，这样会快一些
 	entry.fields.pageFrameNumber = pTargetEntry->fields.pageFrameNumber;
 	entry.fields.largePage = pTargetEntry->fields.largePage;
+	entry.fields.memoryType = pTargetEntry->fields.memoryType;
 
 	*pTargetEntry = entry;
 

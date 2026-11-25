@@ -238,7 +238,7 @@ inline KernelVector<ElementType, allocTag, memType>::KernelVector() : pData(NULL
 		pMemAlloc = AllocPagedMem;
 		pMemFree = FreePagedMem;
 	}
-	else if constexpr (memType = MemType::ContigousMem)
+	else if constexpr (memType == MemType::ContigousMem)
 	{
 		pMemAlloc = AllocContiguousMem;
 		pMemFree = FreeContigousMem;
@@ -439,7 +439,7 @@ inline void KernelVector<ElementType, allocTag, memType>::SetCapacity(SIZE_TYPE 
 		KeBugCheck(MEMORY_MANAGEMENT);
 	}
 
-	for (SIZE_T idx = 0; idx < capacity; ++idx)
+	for (SIZE_T idx = 0; idx < copyLength; ++idx)
 		CallConstructor(pNewData + idx);
 
 	for (SIZE_TYPE idx = 0; idx < copyLength; ++idx)

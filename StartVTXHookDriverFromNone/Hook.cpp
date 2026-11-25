@@ -212,6 +212,12 @@ bool EptHookManager::HandleEptViolation(VirtCpuInfo* pVirtCpuInfo, GenericRegist
 					tempPhyAddr = data.swapPageRecord[swapPageIdx].pOriginPhyAddr;
 
 					internalCorePageTableManager.ChangePageTableEntryPermession(tempPhyAddr, entry, 1);
+
+					EPT_CTX ctx = {};
+
+					ctx.PEPT = EPTP.AsUInt64;
+
+					_invept(INV_SINGLE_CONTEXT, &ctx);
 				}
 			}
 		}
@@ -235,6 +241,12 @@ bool EptHookManager::HandleEptViolation(VirtCpuInfo* pVirtCpuInfo, GenericRegist
 				tempPhyAddr = data.swapPageRecord[swapPageIdx].pOriginPhyAddr;
 
 				internalCorePageTableManager.ChangePageTableEntryPermession(tempPhyAddr, entry, 1);
+
+				EPT_CTX ctx = {};
+
+				ctx.PEPT = EPTP.AsUInt64;
+
+				_invept(INV_SINGLE_CONTEXT, &ctx);
 			}
 			//切换到内部页表
 			tempPhyAddr = internalCorePageTableManager.GetEptPageTablePa();
@@ -260,12 +272,6 @@ bool EptHookManager::HandleEptViolation(VirtCpuInfo* pVirtCpuInfo, GenericRegist
 			hookStatus.pLastActiveHookPageVirtAddr = NULL;
 			hookStatus.premissionStatus = EptHookStatus::PremissionStatus::HookPageNotExecuted;
 		}
-
-		EPT_CTX ctx = {};
-
-		ctx.PEPT = EPTP.AsUInt64;
-
-		_invept(INV_SINGLE_CONTEXT, &ctx);
 
 		result = true;
 	}
@@ -613,8 +619,6 @@ bool EptHookManager::HandleMsrInterceptWrite(VirtCpuInfo* pVirtCpuInfo, GenericR
 		(msrNum >= IA32_MSR_MTRR_FIX4K_C0000 && msrNum <= IA32_MSR_MTRR_FIX4K_F8000) ||
 		(msrNum >= IA32_MSR_MTRR_PHYSBASE0 && msrNum <= IA32_MSR_MTRR_PHYSBASE0 + 511))
 	{
-		JumpToNextInstruction(pGuestRegisters->rip);
-
 		CR0 cr0 = {};
 		__vmx_vmread(GUEST_CR0, &cr0.data);
 
@@ -633,8 +637,6 @@ bool EptHookManager::HandleMsrInterceptWrite(VirtCpuInfo* pVirtCpuInfo, GenericR
 
 			_invept(INV_SINGLE_CONTEXT, &ctx);
 		}
-
-		return true;
 	}
 
 	return false;
