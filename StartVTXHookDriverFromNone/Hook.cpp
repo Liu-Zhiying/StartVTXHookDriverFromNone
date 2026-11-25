@@ -463,10 +463,7 @@ NTSTATUS EptHookManager::AddHookInSignleCore(const EptHookRecord& record, UINT32
 			EptPageTable* pEptTable = (EptPageTable*)corePageTableManager2.FindPageTableByPhyAddr(pOriginPhyAddr, 1);
 			hookData[idx].swapPageRecord[swapPageIdx].pSwapPageEptEntry = &pEptTable->entries[(pOriginPhyAddr >> 12) & 0x1ff];
 		}
-	}
 
-	if (NT_SUCCESS(status))
-	{
 		EptEntry permission = {};
 
 		//…Ë÷√“≥Ωªªª
