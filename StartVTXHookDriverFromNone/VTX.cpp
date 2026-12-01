@@ -809,7 +809,7 @@ NTSTATUS VTXManager::Init()
 			break;
 		}
 
-		//如果提供了EPT页表而且SVM不支持EPT，那么提示不支持EPT
+		//如果提供了EPT页表而且VTX不支持EPT，那么提示不支持EPT
 		if (!(vtxStatus & VTXStatus::VTXS_EPT_ENABLED) && pEptpProvider != NULL)
 		{
 			KdPrint(("VTXManager::Init(): EPT feature is not enabled!\n"));
@@ -1524,7 +1524,7 @@ void VTXManager::VmExitHandler_Vmcall(VirtCpuInfo* pVMMVirtCpuInfo, GenericRegis
 			//通过
 			//设置pGuestRegisters->extraInfo1为&pVMMVirtCpuInfo->regsBackup.genericRegisters1 和 
 			//设置pGuestRegisters->extraInfo2为pVMMVirtCpuInfo->guestVmcb.controlFields.nRip
-			//告知_run_svm_vmrun退出vmm
+			//告知VmEntry退出vmm
 			pGuestRegisters->extraInfo1 = (UINT64)&pVMMVirtCpuInfo->regsBackup.genericRegisters1;
 
 			__vmx_off();

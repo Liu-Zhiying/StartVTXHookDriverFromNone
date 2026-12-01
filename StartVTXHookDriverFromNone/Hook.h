@@ -816,7 +816,7 @@ class EptHookManager : public IManager, public IBreakprointInterceptPlugin, publ
 	friend class FunctionInterface;
 
 public:
-	//ÅäÖÃSVMManager
+	//ÅäÖÃVTXManager
 	void SetupVTXManager(VTXManager& vtxManager);
 	//HOOK Ìø×ª
 	virtual bool HandleBreakpoint(VirtCpuInfo* pVirtCpuInfo, GenericRegisters* pGuestRegisters) override;

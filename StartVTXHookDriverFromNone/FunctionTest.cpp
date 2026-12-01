@@ -62,10 +62,10 @@ void GlobalManager::SetMsrHookParameters()
 	UINT32 msrNums[1] = { IA32_MSR_LSTAR };
 	msrHookManager.SetHookMsrs(msrNums);
 
-	//和SVMManager绑定
-	svmManager.SetCpuIdInterceptPlugin(&msrHookManager);
-	svmManager.SetMsrInterceptPlugin(&msrHookManager);
-	svmManager.SetMsrBackupRestorePlugin(&msrHookManager);
+	//和VTXManager绑定
+	vtxManager.SetCpuIdInterceptPlugin(&msrHookManager);
+	vtxManager.SetMsrInterceptPlugin(&msrHookManager);
+	vtxManager.SetMsrBackupRestorePlugin(&msrHookManager);
 }
 #endif
 
@@ -198,7 +198,7 @@ NTSTATUS GlobalManager::Init()
 		if (!NT_SUCCESS(status))
 			break;
 
-		status = svmManager.Init();
+		status = vtxManager.Init();
 		if (!NT_SUCCESS(status))
 			break;
 
@@ -226,7 +226,7 @@ void GlobalManager::Deinit()
 	functionCallerManager.Deinit();
 #elif defined(TEST_MSR_HOOK)
 	msrHookManager.Deinit();
-	svmManager.Deinit();
+	vtxManager.Deinit();
 #endif // TEST_NPT_HOOK
 }
 #pragma code_seg("PAGE")

@@ -62,7 +62,7 @@ class ICpuidInterceptPlugin;
 class IEptVInterceptPlugin;
 class VTXManager;
 
-//SVM 每个核心的虚拟化信息
+//VTX 每个核心的虚拟化信息
 struct VirtCpuInfo
 {
 	DECLSPEC_ALIGN(PAGE_SIZE) VMCS guestVmcs;
@@ -227,7 +227,7 @@ enum VTXStatus
 	VTXS_UNUSED = 0x0,
 	//非INTEL CPU
 	VTXS_NONINTELCPU = 0x1,
-	//CPU支持SVM
+	//CPU支持VTX
 	VTXS_SUPPORTED = 0x2,
 	//VT-X已经启用
 	VTXS_ENABLED = 0x4,
@@ -519,7 +519,7 @@ UINT64 GetSegmentBaseAddress(_In_ UINT16 SegmentSelector, _In_ ULONG_PTR GdtBase
 UINT32 GetSegmentLimit2(_In_ UINT16 SegmentSelector, _In_ ULONG_PTR GdtBase);
 
 //一系列汇编函数
-//源代码在SVM_asm.asm里面
+//源代码在VTX_asm.asm里面
 //主要都是寄存器读取操作
 extern "C" void inline _mysgdt(UINT64* pBase, UINT16* pLImit);
 extern "C" void inline _mysidt(UINT64* pBase, UINT16* pLImit);
