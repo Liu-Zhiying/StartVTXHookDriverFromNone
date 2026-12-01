@@ -755,6 +755,9 @@ NTSTATUS CoreEptPageTableManager::SwapSmallPagePpn(PTR_TYPE phyAddr1, PTR_TYPE p
 	pageTable1->entries[pageTableIdx1].fields.pageFrameNumber = pageTable2->entries[pageTableIdx2].fields.pageFrameNumber;
 	pageTable2->entries[pageTableIdx2].fields.pageFrameNumber = swapEntry.fields.pageFrameNumber;
 
+	pageTable1->entries[pageTableIdx1].fields.memoryType = pageTable2->entries[pageTableIdx2].fields.memoryType;
+	pageTable2->entries[pageTableIdx2].fields.memoryType = swapEntry.fields.memoryType;
+
 	return STATUS_SUCCESS;
 }
 

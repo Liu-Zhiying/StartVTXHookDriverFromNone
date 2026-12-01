@@ -6,7 +6,7 @@ bool SetRegsThenVTXCallWrapper(PTR_TYPE* rax, PTR_TYPE* rbx, PTR_TYPE* rcx, PTR_
 constexpr UINT32 GUEST_CALL_VMM_VTXCALL_FUNCTION = 0x400000ff;
 constexpr UINT32 EXIT_VTX_VTXCALL_SUBFUNCTION = 0x00000000;
 constexpr UINT32 IS_IN_VTX_VTXCALL_SUBFUNCTION = 0x00000001;
-constexpr UINT32 SVM_TAG = MAKE_TAG('s', 'v', 'm', ' ');
+constexpr UINT32 VTX_TAG = MAKE_TAG('v', 't', 'x', ' ');
 constexpr UINT32 TYPE_MOV_TO_CR = 0;
 constexpr UINT32 TYPE_MOV_FROM_CR = 1;
 
@@ -588,7 +588,7 @@ NTSTATUS MsrPremissionsMapManager::Init()
 	RTL_BITMAP bitmapHeader = {};
 
 	//分配物理连续内存
-	pMsrPremissionsMapVirtAddr = AllocContiguousMem(1ULL * PAGE_SIZE, SVM_TAG);
+	pMsrPremissionsMapVirtAddr = AllocContiguousMem(1ULL * PAGE_SIZE, VTX_TAG);
 	if (pMsrPremissionsMapVirtAddr == NULL)
 	{
 		KdPrint(("MsrPremissionsMapManager::Init(): Memory not enough!\n"));
@@ -669,7 +669,7 @@ void MsrPremissionsMapManager::Deinit()
 	PAGED_CODE();
 	if (pMsrPremissionsMapVirtAddr != NULL)
 	{
-		FreeContigousMem(pMsrPremissionsMapVirtAddr, SVM_TAG);
+		FreeContigousMem(pMsrPremissionsMapVirtAddr, VTX_TAG);
 		pMsrPremissionsMapVirtAddr = NULL;
 		pMsrPremissionsMapPhyAddr = NULL;
 	}
@@ -786,31 +786,31 @@ NTSTATUS VTXManager::Init()
 	do
 	{
 		//检查是否支持AMD-V
-		VTXStatus svmStatus = CheckVTX();
+		VTXStatus vtxStatus = CheckVTX();
 
 		status = STATUS_INSUFFICIENT_RESOURCES;
 
 		//虚拟化硬件检查
-		if (svmStatus & VTXStatus::VTXS_NONINTELCPU)
+		if (vtxStatus & VTXStatus::VTXS_NONINTELCPU)
 		{
 			KdPrint(("VTXManager::Init(): Not Intel Processor!\n"));
 			break;
 		}
 
-		if (!(svmStatus & VTXStatus::VTXS_SUPPORTED))
+		if (!(vtxStatus & VTXStatus::VTXS_SUPPORTED))
 		{
 			KdPrint(("VTXManager::Init(): VTX feature is not supported!\n"));
 			break;
 		}
 
-		if (!(svmStatus & VTXStatus::VTXS_ENABLED))
+		if (!(vtxStatus & VTXStatus::VTXS_ENABLED))
 		{
 			KdPrint(("VTXManager::Init(): VTX feature is not enabled!\n"));
 			break;
 		}
 
 		//如果提供了EPT页表而且SVM不支持EPT，那么提示不支持EPT
-		if (!(svmStatus & VTXStatus::VTXS_EPT_ENABLED) && pEptpProvider != NULL)
+		if (!(vtxStatus & VTXStatus::VTXS_EPT_ENABLED) && pEptpProvider != NULL)
 		{
 			KdPrint(("VTXManager::Init(): EPT feature is not enabled!\n"));
 			break;
@@ -823,7 +823,7 @@ NTSTATUS VTXManager::Init()
 		//为每一个CPU分配进入虚拟化必备的资源
 		//这里先初始化每个CPU的资源指针
 		cpuCnt = KeQueryActiveProcessorCountEx(ALL_PROCESSOR_GROUPS);
-		pVirtCpuInfo = (VirtCpuInfo**)AllocNonPagedMem(cpuCnt * sizeof(VirtCpuInfo*), SVM_TAG);
+		pVirtCpuInfo = (VirtCpuInfo**)AllocNonPagedMem(cpuCnt * sizeof(VirtCpuInfo*), VTX_TAG);
 
 		if (pVirtCpuInfo == NULL)
 		{
@@ -843,7 +843,7 @@ NTSTATUS VTXManager::Init()
 		//为每个CPU分配进入虚拟化所需的内存
 		for (idx = 0; idx < cpuCnt; ++idx)
 		{
-			pVirtCpuInfo[idx] = (VirtCpuInfo*)AllocNonPagedMem(sizeof(VirtCpuInfo), SVM_TAG);
+			pVirtCpuInfo[idx] = (VirtCpuInfo*)AllocNonPagedMem(sizeof(VirtCpuInfo), VTX_TAG);
 			if (pVirtCpuInfo[idx] == NULL)
 			{
 				status = STATUS_INSUFFICIENT_RESOURCES;
@@ -889,13 +889,13 @@ void VTXManager::Deinit()
 		{
 			if (pVirtCpuInfo[idx] != NULL)
 			{
-				FreeNonPagedMem(pVirtCpuInfo[idx], SVM_TAG);
+				FreeNonPagedMem(pVirtCpuInfo[idx], VTX_TAG);
 				pVirtCpuInfo[idx] = NULL;
 			}
 		}
 		if (pVirtCpuInfo != NULL)
 		{
-			FreeNonPagedMem(pVirtCpuInfo, SVM_TAG);
+			FreeNonPagedMem(pVirtCpuInfo, VTX_TAG);
 			pVirtCpuInfo = NULL;
 			cpuCnt = 0;
 		}
