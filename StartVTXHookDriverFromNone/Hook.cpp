@@ -207,7 +207,7 @@ bool EptHookManager::HandleEptViolation(VirtCpuInfo* pVirtCpuInfo, GenericRegist
 				{
 					EptEntry entry = {};
 
-					entry.data = 0x6;
+					entry.data = 0x3;
 
 					tempPhyAddr = data.swapPageRecord[swapPageIdx].pOriginPhyAddr;
 
