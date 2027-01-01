@@ -998,7 +998,9 @@ NTSTATUS VTXManager::EnterVirtualization()
 
 	for (PTR_TYPE idx = 0; idx < cpuCnt; ++idx)
 	{
-		PTR_TYPE* pParams = (PTR_TYPE*)(pVirtCpuInfo[idx]->stack1 + sizeof pVirtCpuInfo[idx]->stack1 - 0x50);
+		// stack1 top layout: [top-0x50, top-0x29] is the MACHINE_FRAME
+		// filled by VmEntry for WinDbg; parameters are stored above it.
+		PTR_TYPE* pParams = (PTR_TYPE*)(pVirtCpuInfo[idx]->stack1 + sizeof pVirtCpuInfo[idx]->stack1 - 0x28);
 		pParams[0] = (PTR_TYPE)&pVirtCpuInfo[idx]->regsBackup.genericRegisters2;
 		pParams[1] = (PTR_TYPE)&pVirtCpuInfo[idx]->regsBackup.genericRegisters1;
 		pParams[2] = (PTR_TYPE)pVirtCpuInfo[idx];

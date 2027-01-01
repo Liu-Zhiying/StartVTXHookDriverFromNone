@@ -217,63 +217,58 @@ return:
 	ret
 _save_or_load_regs Endp
 
-VmEntry Proc ;Frame
-;.pushframe
-;.allocstack 18h
-;.endprolog
-;备份rax寄存器
-mov [rsp + 18h], rax
-mov rax, [rsp]
-BACKUP_REGISTERS rax
-mov rax, [rsp + 18h]
-mov rcx, [rsp]
-mov [rcx + 170h], rax
+VmEntry Proc Frame
+    ; Reserve a fixed stack frame. The top of stack1 (top - 0x50) is a
+    ; MACHINE_FRAME updated by FillMachineFrame on every VM exit; the
+    ; unwind entry below lets WinDbg unwind from the VMM back to the guest.
+    .pushframe
+    sub rsp, 40h
+    .allocstack 40h
+    .endprolog
 
-;mov rax, rsp
-;add rax, 28h
-;mov rcx, rax
-;mov rdx, [rsp]
-;mov r8, [rsp + 10h]
+    ; Save guest RAX in the local frame before using it as a base pointer.
+    mov [rsp + 20h], rax
+    mov rax, [rsp + 68h]
+    BACKUP_REGISTERS rax
+    mov rcx, [rsp + 20h]
+    mov [rax + 170h], rcx
 
-;ALLOC_STACK_AND_CALL FillMachineFrame, 20h
+    ; Fill the machine frame with the current guest RIP/RSP/RFLAGS.
+    lea rcx, [rsp + 40h]
+    mov rdx, [rsp + 68h]
+    mov r8, [rsp + 78h]
+    call FillMachineFrame
 
-mov rcx, [rsp + 10h]
-mov rdx, [rsp]
+    ; Dispatch the VM exit.
+    mov rcx, [rsp + 78h]
+    mov rdx, [rsp + 68h]
+    call VmExitHandler
 
-ALLOC_STACK_AND_CALL VmExitHandler, 20h
+    ; Restore guest general-purpose and XMM registers.
+    mov rax, [rsp + 68h]
+    RESTORE_REGISTERS rax
 
-mov rax, [rsp]
-RESTORE_REGISTERS rax
+    ; Non-zero extraInfo1 asks VmEntry to leave virtualization.
+    mov rax, [rsp + 68h]
+    mov rax, [rax + 190h]
+    test rax, rax
+    jnz exit_virtualization
 
-;判断是否已经退出虚拟化，需要跳转到guest的下一条指令
-mov rax, [rsp]
-mov rax, [rax + 190h]
-test rax, rax
-;如果这时候转到退出vmm的分支rax的值仍是&pVMMVirtCpuInfo->regsBackup.genericRegisters1
-jnz exit_virtualization
-
-mov rax, [rsp]
-push [rax + 170h]
-pop rax
-vmresume
+    ; Restore guest RAX and resume the guest.
+    mov rax, [rsp + 68h]
+    mov rax, [rax + 170h]
+    vmresume
 
 exit_virtualization:
-mov rax, [rsp]
-;切换到客户机栈
-mov rsp, [rax + 188h]
-;push 客户机nRip
-push [rax + 198h]
-;push 客户机rax
-push [rax + 170h]
-;push 客户机rflags
-push [rax + 178h]
-;还原rflags
-popfq
-;还原rax
-pop rax
-;返回客户机nRip执行
-ret
-
+    ; Switch to the guest stack, restore RFLAGS/RAX, and return to guest RIP.
+    mov rax, [rsp + 68h]
+    mov rsp, [rax + 188h]
+    push [rax + 198h]
+    push [rax + 170h]
+    push [rax + 178h]
+    popfq
+    pop rax
+    ret
 VmEntry Endp
 
 _invvpid Proc
