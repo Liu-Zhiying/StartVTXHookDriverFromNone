@@ -14,6 +14,7 @@ _myclac();
 constexpr UINT32 GUEST_CALL_VMM_VTXCALL_FUNCTION = 0x400000ff;
 //1号和2号已经被占用
 constexpr UINT32 COPY_BYTE_VTXCALL_SUBFUNCTION = 0x00000003;
+constexpr UINT32 FORCE_EPTTABLE1_VTXCALL_SUBFUNCTION = 0x00000004;
 
 #pragma code_seg("PAGE")
 void SetLStrHookEntryParameters(PTR_TYPE oldEntry, PTR_TYPE pCallback, PTR_TYPE param1, PTR_TYPE param2, PTR_TYPE param3)
@@ -248,6 +249,29 @@ bool EptHookManager::HandleVmCall(VirtCpuInfo* pVirtCpuInfo, GenericRegisters* p
 			*((UINT8*)pGuestRegisters->rbx) = *((UINT8*)pGuestRegisters->rdx);
 
 			break;
+		}
+		case FORCE_EPTTABLE1_VTXCALL_SUBFUNCTION:
+		{
+			handled = true;
+
+			JumpToNextInstruction(pGuestRegisters->rip);
+
+			//获取CPU IDX
+			UINT32 cpuIdx = pVirtCpuInfo->otherInfo.cpuIdx;
+
+			//获取对应的核心页表管理器
+			CoreEptPageTableManager& externalCorePageTableManager = pageTableManager1.GetCoreEptPageTables()[cpuIdx];
+
+			PTR_TYPE tempPhyAddr = INVALID_ADDR;
+
+			EPT_TABLE_POINTER EPTP = {};
+
+			//切换到外部页表
+			tempPhyAddr = externalCorePageTableManager.GetEptPageTablePa();
+
+			EPTP.AsUInt64 = tempPhyAddr | (3ULL << 3) | VTX_MEM_TYPE_WRITEBACK;
+
+			_vmwrite(EPT_POINTER, EPTP.AsUInt64);
 		}
 		default:
 			break;
@@ -505,8 +529,9 @@ NTSTATUS EptHookManager::RemoveHookInSignleCore(PVOID pHookOriginVirtAddr, UINT3
 			
 			//还原HOOK
 
-			PTR_TYPE regs[4] = { GUEST_CALL_VMM_VTXCALL_FUNCTION, (PTR_TYPE)originPageVirtAddr[(PTR_TYPE)pHookOriginVirtAddr & 0xfff], COPY_BYTE_VTXCALL_SUBFUNCTION, (PTR_TYPE)swapPageVirtAddr[(PTR_TYPE)pHookOriginVirtAddr & 0xfff] };
+			PTR_TYPE regs[4] = { GUEST_CALL_VMM_VTXCALL_FUNCTION, 0, FORCE_EPTTABLE1_VTXCALL_SUBFUNCTION, 0 };
 			SetRegsThenVTXCallWrapper(&regs[0], &regs[1], &regs[2], &regs[3]);
+			swapPageVirtAddr[(PTR_TYPE)pHookOriginVirtAddr & 0xfff] = originPageVirtAddr[(PTR_TYPE)pHookOriginVirtAddr & 0xfff];
 
 			if (!(--record.refCnt))
 			{
