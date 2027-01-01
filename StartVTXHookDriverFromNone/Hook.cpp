@@ -272,6 +272,8 @@ bool EptHookManager::HandleVmCall(VirtCpuInfo* pVirtCpuInfo, GenericRegisters* p
 			EPTP.AsUInt64 = tempPhyAddr | (3ULL << 3) | VTX_MEM_TYPE_WRITEBACK;
 
 			_vmwrite(EPT_POINTER, EPTP.AsUInt64);
+
+			break;
 		}
 		default:
 			break;
