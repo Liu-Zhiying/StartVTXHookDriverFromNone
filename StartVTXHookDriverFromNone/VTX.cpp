@@ -816,6 +816,13 @@ NTSTATUS VTXManager::Init()
 			break;
 		}
 
+		//如果提供了EPT页表而且VTX不支持EPT，那么提示不支持EPT
+		if (!(vtxStatus & VTXStatus::VTXS_EPT_EXECUTE_ONLY) && pEptpProvider != NULL)
+		{
+			KdPrint(("VTXManager::Init(): EPT execute-only feature is not supported!\n"));
+			break;
+		}
+
 		features = CheckFeatures();
 
 		msrPremissionMap.SetPlugin(pMsrInterceptPlugin);

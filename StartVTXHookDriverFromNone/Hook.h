@@ -797,7 +797,7 @@ public:
 	DEFAULT_NONPAGED_COPY_AND_MOVE_FUNCTION_FOR_CLASS(EptHookData)
 };
 
-class EptHookManager : public IManager, public IBreakprointInterceptPlugin, public IEptVInterceptPlugin, public IMsrInterceptPlugin
+class EptHookManager : public IManager, public IBreakprointInterceptPlugin, public IEptVInterceptPlugin, public IMsrInterceptPlugin, public IVmCallInterceptPlugin
 {
 	//CPU核心数
 	ULONG cpuCnt;
@@ -830,6 +830,8 @@ public:
 	//处理拦截的Msr写入，true代表已经处理，false代表未处理
 	virtual bool HandleMsrInterceptWrite(VirtCpuInfo* pVirtCpuInfo, GenericRegisters* pGuestRegisters,
 		UINT32 msrNum) override;
+	//处理拦截的NPF事件，true代表已经处理，false代表未处理
+	virtual bool HandleVmCall(VirtCpuInfo* pVirtCpuInfo, GenericRegisters* pGuestRegisters) override;
 #pragma code_seg("PAGE")
 	EptHookManager() : cpuCnt(0) { PAGED_CODE(); }
 	//添加hook
